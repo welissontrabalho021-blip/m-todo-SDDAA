@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Estudos PM-SP</title>
+<style>
+:root{--bg:#0d0f14;--cd:#171a22;--bd:#262b38;--tx:#e6e9f0;--mu:#8b93a7;--ac:#3b82f6;--ok:#22c55e;--wn:#f59e0b;--er:#ef4444;--rv:#a855f7;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif}
+nav{position:fixed;left:0;top:0;bottom:0;width:200px;background:#10131a;border-right:1px solid var(--bd);padding:16px 8px;overflow:auto}
+nav h2{font-size:15px;margin:0 8px 14px;color:var(--ac)}nav a{display:block;padding:10px;border-radius:8px;color:var(--mu);cursor:pointer}nav a.on{background:#1d2a47;color:#fff}
+main{margin-left:200px;padding:20px;max-width:1100px}
+@media(max-width:760px){nav{top:auto;width:auto;right:0;border:0;border-top:1px solid var(--bd);display:flex;overflow-x:auto;padding:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:5}nav h2{display:none}nav a{white-space:nowrap;padding:10px 12px}main{margin:0;padding:12px 12px 80px}}
+h1{font-size:20px;margin:0 0 14px}h3{margin:0 0 8px;font-size:15px}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.k b{display:block;font-size:22px;color:#fff}.k span{color:var(--mu);font-size:12px}.g .card{margin:0}
+button,input,select,textarea{font:inherit;background:#0f1218;color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:7px 9px}
+button{cursor:pointer;background:var(--ac);border:0;color:#fff}button.s{background:#222838}button.d{background:#3a1d22;color:#fca5a5}
+input[type=number]{width:80px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.mu{color:var(--mu)}
+.al{background:#2a2110;border:1px solid #6b4f10;color:#fcd34d;padding:10px;border-radius:8px;margin-bottom:10px}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;background:#222838}
+.pb{height:8px;background:#222838;border-radius:9px;overflow:hidden;display:flex}.pb i{display:block;background:var(--ac)}
+.act{border-left:4px solid var(--ac);padding:10px;margin-bottom:8px;background:#12151c;border-radius:8px}.act.r{border-color:var(--rv)}.act.q,.act.d{border-color:var(--wn)}.act.ok{border-color:var(--ok);opacity:.7}
+.bars{display:flex;gap:3px;height:110px;align-items:flex-end}.bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}.bar i{width:100%;background:var(--ac);border-radius:3px 3px 0 0}.bar b{font-size:9px;color:var(--mu)}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cd{min-height:78px;background:#12151c;border-radius:6px;padding:4px;font-size:11px;overflow:hidden}.cd.t{outline:2px solid var(--ac)}.cd.f{background:#101a2e}.cd.ok{background:#12261a}.cd.late{background:#2a1214}
+.act.w{border-color:#06b6d4}.c1{color:var(--rv)}.c2{color:var(--wn)}.c3{color:var(--ac)}
+</style></head><body>
+<nav id="nav"></nav><main id="m"></main>
+<script>
+const K='pmsp_v1',def={cfg:{exam:'2027-02-28',min:300,nsub:2,pr:30,pn:50,pq:20,rmin:15,tmin:60,bands:[90,80,70,50],val:0},subs:[],revs:[],qs:[],days:{}};
+let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+S={...def,...S};S.cfg={...def.cfg,...S.cfg};Object.values(S.days).forEach(x=>x.acts.forEach(a=>a.run=0));
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),D=s=>new Date(s+'T12:00:00');
+const add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)},diff=(a,b)=>Math.round((D(b)-D(a))/864e5),fm=s=>s?s.split('-').reverse().join('/'):'',TD=()=>iso(new Date()),uid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),mm=s=>pad(Math.floor(s/60))+':'+pad(Math.floor(s%60)),pc=v=>v==null?'—':v.toFixed(0)+'%';
+const tops=()=>S.subs.flatMap(s=>s.tops.map(t=>(t.sid=s.id,t))),T=id=>tops().find(t=>t.id==id),SB=id=>S.subs.find(s=>s.id==id);
+const acts=()=>Object.entries(S.days).flatMap(([d,x])=>x.acts.map(a=>({...a,d}))),tsec=id=>acts().filter(a=>a.tid==id).reduce((n,a)=>n+a.sec,0);
+const qacc=f=>{const q=S.qs.filter(f),t=q.reduce((n,x)=>n+x.t,0);return t?q.reduce((n,x)=>n+x.r,0)/t*100:null};
+const sess=id=>S.qs.filter(x=>x.tid==id).sort((a,b)=>a.d<b.d?-1:1);
+const recent=id=>{const q=sess(id).slice(-3),t=q.reduce((n,x)=>n+x.t,0);return t?q.reduce((n,x)=>n+x.r,0)/t*100:null};
+const trend=id=>{const q=sess(id);if(q.length<2)return null;const p=x=>x.r/x.t*100;return p(q[q.length-1])-p(q[q.length-2])};
+const band=p=>{const b=S.cfg.bands;return p==null?['Sem dados','']:p>=b[0]?['Ótimo domínio','ok']:p>=b[1]?['Bom domínio','ok']:p>=b[2]?['Precisa de atenção','wn']:p>=b[3]?['Precisa reforçar','wn']:['Dificuldade crítica','er']};
+const tag=p=>{const [l,c]=band(p);return `<span class=tag style="color:var(--${c||'mu'})">${l}</span>`};
+const lab=c=>c=='R'?'Reforço':'D+'+c;
+const addRevs=(t,d)=>[1,7,15,30].forEach(c=>{if(!S.revs.some(r=>r.tid==t.id&&r.c==c))S.revs.push({id:uid(),tid:t.id,c,due:add(d,c),done:0,h:[]})});
+const reinforce=tid=>{if(!S.revs.some(r=>r.tid==tid&&r.c=='R'&&!r.done))S.revs.push({id:uid(),tid,c:'R',due:add(TD(),1),done:0,h:[]})};
+const stop=a=>{if(a.run){a.sec+=(Date.now()-a.run)/1000;a.run=0}};
+function doneRev(id,perf){const r=S.revs.find(x=>x.id==id);if(!r)return;r.done=1;r.on=TD();r.perf=perf===''||perf==null?null:+perf;if(r.perf!=null&&r.perf<S.cfg.bands[2])reinforce(r.tid);Object.values(S.days).forEach(x=>x.acts.forEach(a=>{if(a.rid==id){stop(a);a.done=1}}))}
+const day=d=>S.days[d]||(S.days[d]={acts:[],closed:0});
+const DATA=`#Língua Portuguesa|20|33.33
+@Interpretação e compreensão de textos|1||Leitura e interpretação de textos literários;Leitura e interpretação de textos não literários;Identificação da ideia principal;Identificação de informações explícitas e implícitas;Inferência e interpretação de informações;Intenção comunicativa do autor;Tipologia e gêneros textuais
+@Classes de palavras|1||Substantivos;Adjetivos;Numerais;Pronomes;Verbos;Advérbios;Preposições;Conjunções;Emprego e sentido das classes de palavras
+@Pontuação|1||Vírgula;Ponto e vírgula;Dois-pontos;Ponto final;Travessão;Aspas;Efeitos de sentido da pontuação
+@Concordância verbal e nominal|1||Concordância verbal;Sujeito simples e composto;Casos especiais de concordância;Concordância nominal;Casos especiais
+@Regência verbal e nominal|2||Regência verbal;Regência nominal;Verbos que exigem preposição;Relação entre regência e sentido
+@Crase|2||Conceito de crase;Regras de utilização;Casos obrigatórios;Casos proibidos;Casos facultativos
+@Sinônimos e antônimos|2||Sinônimos;Antônimos;Substituição de palavras;Contexto e sentido das palavras
+@Sentido próprio e figurado das palavras|2||Denotação;Conotação;Linguagem figurada;Efeitos de sentido
+@Colocação pronominal|3||Próclise;Mesóclise;Ênclise;Regras de colocação pronominal
+#Matemática|15|25
+@Números inteiros|1||Números positivos e negativos;Adição;Subtração;Multiplicação;Divisão;Potenciação;Propriedades das operações
+@Números racionais, frações e decimais|1||Frações;Números decimais;Operações com frações;Operações com números decimais;Simplificação de frações;Conversão entre frações e decimais
+@Razão e proporção|1||Conceito de razão;Proporções;Propriedade fundamental das proporções;Grandezas diretamente proporcionais;Grandezas inversamente proporcionais
+@Porcentagem|1||Cálculo de porcentagem;Aumento percentual;Desconto percentual;Variação percentual;Porcentagens sucessivas;Problemas envolvendo porcentagem
+@Regra de três simples|1||Regra de três direta;Regra de três inversa;Identificação de grandezas;Resolução de problemas
+@Resolução de situações-problema|1||Interpretação de problemas;Identificação de dados;Escolha das operações;Problemas envolvendo operações básicas;Problemas envolvendo porcentagem e proporção
+@Equação do primeiro grau|2||Conceito de equação;Isolamento da incógnita;Resolução de equações;Problemas com equações
+@Sistema de equações do primeiro grau|2||Sistemas de duas incógnitas;Método da substituição;Método da adição;Resolução de problemas
+@Média aritmética simples|2||Cálculo de média;Soma dos valores;Divisão pela quantidade;Problemas envolvendo médias
+@Mínimo Múltiplo Comum (MMC)|2||Múltiplos;Números primos;Decomposição em fatores primos;Cálculo do MMC;Aplicações do MMC
+@Relação entre grandezas: tabelas e gráficos|2||Interpretação de tabelas;Gráficos de barras;Gráficos de linhas;Gráficos de setores;Comparação de dados;Identificação de tendências
+@Sistema métrico|2||Medidas de tempo;Medidas de comprimento;Medidas de superfície;Medidas de capacidade;Conversão de unidades
+@Noções de geometria|2||Formas geométricas;Perímetro;Área;Volume;Teorema de Pitágoras
+@Raciocínio lógico|2||Sequências numéricas;Padrões e regularidades;Identificação de relações lógicas;Problemas de raciocínio
+#Conhecimentos Gerais|15|25
+%A. HISTÓRIA GERAL
+@Primeira Guerra Mundial|2||Causas;Alianças militares;Fases da guerra;Consequências;Tratado de Versalhes
+@Nazifascismo|2||Contexto histórico;Ascensão do nazismo;Ascensão do fascismo;Características dos regimes totalitários
+@Segunda Guerra Mundial|2||Causas;Países envolvidos;Principais acontecimentos;Holocausto;Desfecho;Consequências
+@Guerra Fria|2||Capitalismo e socialismo;Estados Unidos e União Soviética;Corrida armamentista;Corrida espacial;Crise dos mísseis;Queda do Muro de Berlim;Fim da União Soviética
+@Globalização e políticas neoliberais|2||Conceito de globalização;Integração econômica;Neoliberalismo;Privatizações;Abertura econômica
+%B. HISTÓRIA DO BRASIL
+@Revolução de 1930 e Era Vargas|2||Revolução de 1930;Governo Provisório;Governo Constitucional;Estado Novo;Industrialização;Direitos trabalhistas;Fim da Era Vargas
+@Constituições Republicanas|2||Constituição de 1891;Constituição de 1934;Constituição de 1937;Constituição de 1946;Constituição de 1967;Constituição de 1988;Principais diferenças históricas
+@Estrutura política e movimentos sociais no período militar|2||Golpe de 1964;Regime militar;Atos Institucionais;AI-5;Repressão política;Movimentos sociais;Resistência à ditadura
+@Abertura política e redemocratização do Brasil|2||Processo de abertura;Diretas Já;Fim do regime militar;Constituição de 1988;Redemocratização
+%C. GEOGRAFIA GERAL
+@Nova ordem mundial, espaço geopolítico e globalização|2||Ordem mundial;Multipolaridade;Blocos econômicos;Geopolítica;Globalização;Relações internacionais
+@Principais problemas ambientais|2||Aquecimento global;Mudanças climáticas;Desmatamento;Poluição;Escassez de água;Perda de biodiversidade;Desenvolvimento sustentável
+%D. GEOGRAFIA DO BRASIL
+@Natureza brasileira|2||Relevo brasileiro;Hidrografia;Clima;Vegetação;Biomas brasileiros
+@População brasileira|2||Crescimento populacional;Distribuição populacional;Estrutura populacional;Pirâmide etária;Movimentos migratórios;Migração interna e externa
+@Atividades econômicas brasileiras|2||Industrialização;Urbanização;Fontes de energia;Matriz energética;Agropecuária;Atividades econômicas regionais
+@Impactos ambientais no Brasil|2||Desmatamento;Queimadas;Poluição urbana;Degradação dos solos;Impactos ambientais da agropecuária;Problemas hídricos
+%E. ATUALIDADES
+@Atualidades nacionais e internacionais|2|Considerar os seis meses anteriores à publicação do edital, em 05/11/2026|Política brasileira;Política internacional;Economia nacional;Economia internacional;Questões sociais;Cultura;Meio ambiente;Acontecimentos nacionais e internacionais relevantes
+#Informática|5|8.33
+@Windows 10|1||Pastas e diretórios;Arquivos e atalhos;Área de trabalho;Área de transferência;Manipulação de arquivos e pastas;Menus;Programas e aplicativos;Integração com MS-Office 2016
+@Microsoft Word 2016|1||Estrutura de documentos;Edição de textos;Formatação;Cabeçalhos e rodapés;Parágrafos e fontes;Colunas;Marcadores;Tabelas;Impressão;Quebras e numeração de páginas;Legendas e índices;Inserção de objetos;Campos predefinidos;Caixas de texto
+@Microsoft Excel 2016|1||Estrutura das planilhas;Células, linhas e colunas;Pastas e gráficos;Elaboração de tabelas;Elaboração de gráficos;Fórmulas;Funções;Macros;Impressão;Inserção de objetos;Campos predefinidos;Quebras e numeração de páginas;Obtenção de dados externos;Classificação de dados
+@Microsoft PowerPoint 2016|2||Estrutura de apresentações;Slides;Anotações;Réguas e guias;Cabeçalhos e rodapés;Edição e formatação;Inserção de objetos;Numeração de páginas;Botões de ação;Animações;Transições
+@Correio eletrônico|2||Conceitos de e-mail;Preparação de mensagens;Envio de mensagens;Anexação de arquivos
+@Internet|2||Navegação;URL;Links;Sites;Mecanismos de busca;Impressão de páginas
+@Google Workspace|2||Gmail;Agenda;Meet;Chat;Drive;Documentos;Planilhas;Apresentações;Formulários
+@Microsoft Teams|3||Chats;Chamadas de áudio;Chamadas de vídeo;Criação de grupos;Trabalho colaborativo;Integração com Word, Excel e PowerPoint
+#Noções de Administração Pública|5|8.33
+%A. CONSTITUIÇÃO FEDERAL DE 1988
+@CF: Direitos e deveres individuais e coletivos|1|Título II, Capítulo I|Direitos individuais;Direitos coletivos;Direitos e garantias fundamentais;Artigo 5º da Constituição Federal
+@CF: Direitos políticos|2|Título II, Capítulo IV|Direitos políticos;Sufrágio;Voto;Alistamento eleitoral;Elegibilidade;Inelegibilidade
+@CF: Administração Pública|1|Título III, Capítulo VII, Seção I|Disposições gerais;Princípios da Administração Pública;Artigo 37;Regras constitucionais da Administração Pública
+@CF: Militares dos Estados, do Distrito Federal e dos Territórios|1|Título III, Capítulo VII, Seção III|Regime constitucional dos militares estaduais;Organização;Direitos e deveres constitucionais;Artigo 42
+@CF: Segurança Pública|1|Título V, Capítulo III|Artigo 144;Organização da segurança pública;Órgãos de segurança pública;Atribuições das Polícias Militares;Preservação da ordem pública
+%B. CONSTITUIÇÃO DO ESTADO DE SÃO PAULO
+@CE-SP: Poder Executivo|2|Título II, Capítulo III|
+@CE-SP: Poder Judiciário e Justiça Militar Estadual|2|Título II, Capítulo IV, Seção V|Organização da Justiça Militar Estadual;Competências constitucionais;Estrutura da Justiça Militar
+@CE-SP: Administração Pública|1|Título III, Capítulo I, Seção I|Disposições gerais;Princípios;Regras da Administração Pública estadual
+@CE-SP: Servidores Públicos Civis|2|Título III, Capítulo II, Seção I|
+@CE-SP: Servidores Públicos Militares|1|Título III, Capítulo II, Seção II|
+@CE-SP: Segurança Pública|1|Título III, Capítulo III, Seção I|
+@CE-SP: Polícia Militar|1|Título III, Capítulo III, Seção III|
+%C. LEGISLAÇÃO
+@Lei Federal nº 12.527/2011 — Lei de Acesso à Informação|1||Conceitos gerais;Direito de acesso à informação;Transparência ativa;Transparência passiva;Pedidos de acesso;Prazos legais;Restrições de acesso;Informações sigilosas;Responsabilidades
+@Decreto Estadual nº 68.155/2023|1||Regulamentação estadual da Lei de Acesso à Informação;Procedimentos de acesso;Transparência;Competências;Responsabilidades;Regras de aplicação no Estado de São Paulo
+#Redação|0|8
+@Estrutura da dissertação|2||
+@Introdução|2||
+@Desenvolvimento|2||
+@Conclusão|2||
+@Construção de argumentos|2||
+@Coesão textual|2||
+@Coerência textual|2||
+@Norma-padrão da língua portuguesa|2||
+@Interpretação de textos de apoio|2||
+@Temas sociais e atuais|2||`,EXP=(DATA.match(/^@/gm)||[]).length;
+const pw=s=>s.pw!=null?s.pw:(s.w||3)*6,PL=['','Prioridade máxima','Prioridade alta','Prioridade média'];
+function seed(){let cur=null,g='';DATA.split('\n').forEach(l=>{l=l.trim();if(!l)return;if(l[0]=='#'){const[n,q,p]=l.slice(1).split('|');cur=S.subs.find(s=>s.n==n);if(!cur){cur={id:uid(),n,w:3,tops:[]};S.subs.push(cur)}cur.q=+q;cur.pw=+p;g=''}else if(l[0]=='%')g=l.slice(1);else if(l[0]=='@'){const[n,p,r,sb]=l.slice(1).split('|');let t=cur.tops.find(t=>t.n==n);if(!t){t={id:uid(),n,st:0,date:'',lv:0};cur.tops.push(t)}t.pri=+p;t.ref=r||'';t.sb=sb?sb.split(';'):[];t.g=g;if(t.inc==null)t.inc=''}});S.seed='dp4-321-26';save()}
+if(S.seed!='dp4-321-26')seed();
+const wDue=d=>{if(!S.subs.some(s=>s.n=='Redação'))return false;const l=(S.reds||[]).slice().sort().pop();return !l||diff(l,d)>=(d>add(S.cfg.exam,-10)?2:7)};
+function ep(t){let p=t.pri||2;const r=recent(t.id);if(r!=null){if(r<S.cfg.bands[3])p=1;else if(r<S.cfg.bands[2])p=Math.max(1,p-1)}return p}
+function focus(){const ts=tops(),d=TD(),sb=S.subs.filter(s=>s.n!='Redação'),mx=[...sb].sort((a,b)=>pw(b)-pw(a))[0],un=ts.filter(t=>t.st<2).sort((a,b)=>(a.pri||2)-(b.pri||2)||pw(SB(b.sid))-pw(SB(a.sid)))[0],lo=ts.map(t=>({t,r:qacc(q=>q.tid==t.id)})).filter(x=>x.r!=null).sort((a,b)=>a.r-b.r)[0],ov=S.revs.filter(r=>!r.done&&r.due<d&&T(r.tid)).sort((a,b)=>a.due<b.due?-1:1)[0],pe=[...S.subs].sort((a,b)=>b.tops.filter(t=>t.st<2).length-a.tops.filter(t=>t.st<2).length)[0],w=weak()[0],tn=t=>t?esc(SB(t.sid).n+' › '+t.n):'—',
+rk=S.subs.map(s=>{const a=qacc(q=>q.sid==s.id),u=s.tops.filter(t=>t.st<2).length;return{s,sc:pw(s)/33.33*2+u/Math.max(1,ts.length)*6+(a==null?.5:(100-a)/100)*2+S.revs.filter(r=>!r.done&&r.due<d&&(T(r.tid)||{}).sid==s.id).length/5}}).sort((a,b)=>b.sc-a.sc),
+it=(l,v)=>`<div class=row><span class=mu style="min-width:230px">${l}</span><b>${v}</b></div>`;
+return `<div class=card><h3>Onde devo concentrar meus estudos?</h3>${it('Matéria com maior peso',mx?esc(mx.n)+' ('+pw(mx)+'%)':'—')}${it('Assunto mais importante não estudado',tn(un))}${it('Assunto com menor % de acertos',lo?tn(lo.t)+' — '+pc(lo.r):'—')}${it('Assunto com revisão atrasada',ov?tn(T(ov.tid))+' ('+diff(ov.due,d)+'d)':'—')}${it('Matéria com mais conteúdo pendente',pe&&pe.tops.some(t=>t.st<2)?esc(pe.n)+' ('+pe.tops.filter(t=>t.st<2).length+')':'—')}${it('Reforçar antes da prova',w?tn(w.t):'—')}<div style="margin-top:8px">${rk.map((x,i)=>`<span class=tag style="margin:0 6px 6px 0">${esc(x.s.n)}: ${i<2?'máxima':i<4?'alta':'média'}</span>`).join('')}</div></div>`}
+function conf(){const ts=tops(),E=['Língua Portuguesa','Matemática','Conhecimentos Gerais','Informática','Noções de Administração Pública','Redação'],mi=E.filter(n=>!S.subs.some(s=>s.n==n));
+return `<div class=card><h3>Edital DP-4/321/26 — PM-SP Soldado (VUNESP)</h3><div class=mu>Prova objetiva: 60 questões de 1 ponto (Português 20, Matemática 15, Conhecimentos Gerais 15, Informática 5, Adm. Pública 5). Redação dissertativo-argumentativa: até 40 pontos, mínimo 20, máximo 30 linhas. Pesos e prioridades são critérios de organização, não quantidades oficiais por assunto.</div><div class=row>Matérias: <b>${S.subs.length}</b> · Assuntos: <b>${ts.length}</b> (edital: ${EXP}) · Sem prioridade: <b>${ts.filter(t=>!t.pri).length}</b> · Sem peso: <b>${S.subs.filter(s=>s.pw==null).length}</b></div>${mi.length?`<div class=al>Faltam: ${mi.join(', ')}</div>`:'<div class=mu>As 5 disciplinas e a redação estão cadastradas.</div>'}<div class=row><button class=s onclick="seed();go('cfg')">Reinserir itens faltantes do edital</button></div></div>`}
+
+function budget(d){const c=S.cfg,fin=d>add(c.exam,-10);let pr=c.pr,pn=fin?0:c.pn,pq=c.pq;if(fin){pr+=c.pn/2;pq+=c.pn/2}
+const due=S.revs.filter(r=>!r.done&&r.due<=d),need=due.length*c.rmin,rv=Math.max(c.min*pr/100,need),w=wDue(d)?60:0,rem=Math.max(0,c.min-rv-w),nw=fin?0:rem*pn/((pn+pq)||1),q=Math.max(rem-nw,15),tot=rv+nw+q+w;
+return{fin,due,w,rv:Math.round(rv),nw:Math.round(nw),q:Math.round(q),tot:Math.round(tot),over:tot>c.min+.5}}
+function pick(d){const un=S.subs.map(s=>({s,u:s.tops.filter(t=>t.st<2)})).filter(x=>x.u.length),mx=Math.max(1,...un.map(x=>x.u.length));
+un.forEach(x=>{const a=qacc(q=>q.sid==x.s.id),l=x.s.tops.filter(t=>t.date).map(t=>t.date).sort().pop(),g=l?Math.min(10,Math.max(0,diff(l,d))):10,t0=x.u[0];x.sc=pw(x.s)/33.33*3+x.u.length/mx*1.5+(t0.pri||2)/3*1.5+(a==null?.5:(100-a)/100)*2+g/10*1.5+(+t0.inc||0)/50});
+return un.sort((a,b)=>b.sc-a.sc).slice(0,S.cfg.nsub)}
+function gen(d,skipNew){const b=budget(d),c=S.cfg,A=[],m=o=>({sec:0,run:0,done:0,note:'',...o});
+b.due.forEach(r=>A.push(m({id:'r:'+r.id,type:'r',rid:r.id,tid:r.tid,plan:c.rmin})));
+if(!b.fin&&!skipNew){const ps=pick(d);if(ps.length){const sh=b.nw/ps.length;ps.forEach(x=>{const n=Math.max(1,Math.round(sh/c.tmin)),ts=x.u.slice(0,n);ts.forEach(t=>A.push(m({id:'n:'+t.id,type:'n',tid:t.id,plan:Math.round(sh/ts.length)})))})}}
+if(b.w)A.push(m({id:'w',type:'w',plan:b.w}));const dq=Math.round(b.q/4);A.push(m({id:'q',type:'q',plan:b.q-dq}),m({id:'d',type:'d',plan:dq}));return A}
+function ensure(d){const x=day(d);if(!x.acts.length)x.acts=gen(d);else gen(d,1).filter(g=>(g.type=='r'||g.type=='w')&&!x.acts.some(a=>a.id==g.id)).forEach(g=>x.acts.unshift(g));save();return x}
+function regen(){const d=TD(),x=day(d),k=x.acts.filter(a=>a.sec>0||a.done);x.acts=k.concat(gen(d,k.some(a=>a.type=='n')).filter(g=>!k.some(a=>a.id==g.id)));save();go(cur)}
+function pace(){const c=S.cfg,d=TD(),R=tops().filter(t=>t.st<2).length,last=add(c.exam,-10),days=Math.max(0,diff(d,last)+1),cap=Math.max(1,Math.round(c.min*c.pn/100/c.tmin));return{R,days,cap,need:days?R/days:Infinity,fin:add(d,Math.ceil(R/cap)-1),late:R>0&&R>days*cap,last}}
+function weak(){return tops().map(t=>({t,r:recent(t.id),tr:trend(t.id)})).filter(x=>x.r!=null&&x.r<S.cfg.bands[2]).sort((a,b)=>a.r-b.r)}
+function alerts(){const A=[],p=pace(),b=budget(TD());
+if(!S.subs.length)A.push('Nenhuma matéria cadastrada. Cadastre as matérias e assuntos do edital oficial em "Matérias e assuntos".');
+else if(!S.cfg.val)A.push('Edital ainda não validado por você: o percentual de conclusão considera apenas os assuntos cadastrados. Marque como validado em Configurações quando conferir tudo.');
+if(p.late)A.push(`Ritmo insuficiente: restam ${p.R} assuntos e ${p.days} dias de conteúdo novo (até ${fm(p.last)}). Capacidade atual ≈ ${p.cap} assunto(s)/dia, término previsto em ${fm(p.fin)}, depois do limite. Seriam necessários ~${p.need===Infinity?'∞':p.need.toFixed(1)} assuntos/dia. Aumente as horas, reduza os minutos por assunto ou revise o escopo. O sistema não garante a conclusão do edital nesse ritmo.`);
+if(b.over)A.push(`Carga de hoje: ${b.tot} min, acima dos ${S.cfg.min} min líquidos, por causa de ${b.due.length} revisões pendentes. Nenhuma revisão foi eliminada.`);return A}
+let cur='dash',qf={},cm=TD().slice(0,7);
+const bars=(a,u,mx)=>`<div class=bars>${a.map(x=>`<div class=bar title="${x.l}: ${x.v.toFixed(1)}${u}"><i style="height:${mx?Math.min(100,x.v/mx*100):0}%"></i><b>${x.l}</b></div>`).join('')}</div>`;
+const kp=(v,l)=>`<div class="card k"><b>${v}</b><span>${l}</span></div>`;
+const nav=[['dash','Dashboard'],['plan','Plano de estudos'],['mat','Matérias e assuntos'],['rev','Revisões'],['q','Questões e diagnóstico'],['cal','Calendário'],['perf','Desempenho'],['cfg','Configurações']];
+const $n=document.getElementById('nav'),$m=document.getElementById('m'),al=()=>alerts().map(a=>`<div class=al>${a}</div>`).join('');
+function go(v){cur=v;$n.innerHTML='<h2>Estudos PM-SP</h2>'+nav.map(n=>`<a class="${n[0]==v?'on':''}" onclick="go('${n[0]}')">${n[1]}</a>`).join('');$m.innerHTML=V[v]();scrollTo(0,0)}
+const bi=i=>`<input type=number value=${S.cfg.bands[i]} onchange="S.cfg.bands[${i}]=+this.value;save()">`;
+const V={
+dash(){const d=TD(),c=S.cfg,ts=tops(),dn=ts.filter(t=>t.st==2).length,all=acts(),h=all.reduce((n,a)=>n+a.sec,0)/3600,hw=all.filter(a=>a.d>=add(d,-6)).reduce((n,a)=>n+a.sec,0)/3600,
+rk=S.subs.map(s=>({n:s.n,a:qacc(q=>q.sid==s.id)})).filter(x=>x.a!=null).sort((a,b)=>b.a-a.a),w=weak(),dl=diff(d,c.exam);
+const l14=[...Array(14)].map((_,i)=>{const k=add(d,i-13);return{l:k.slice(8),v:all.filter(a=>a.d==k).reduce((n,a)=>n+a.sec,0)/3600}}),a14=[...Array(14)].map((_,i)=>{const k=add(d,i-13);return{l:k.slice(8),v:qacc(q=>q.d==k)||0}});
+const li=a=>a.length?a.slice(0,3).map(x=>`<div>${esc(x.n)} <b>${pc(x.a)}</b></div>`).join(''):'<span class=mu>Sem dados</span>';
+return `<h1>Dashboard</h1>${al()}<div class=card><button onclick="ensure(TD());go('plan')">Iniciar estudos de hoje</button> <span class=mu>${dl<0?'Prova encerrada':d>add(c.exam,-10)?'Reta final: só revisão e simulados':'Conteúdo novo até '+fm(add(c.exam,-10))}</span></div>
+<div class=g>${kp(Math.max(dl,0),'dias para a prova')}${kp(h.toFixed(1)+'h','estudadas no total')}${kp(hw.toFixed(1)+'h','últimos 7 dias')}${kp(dn+'/'+ts.length,'assuntos concluídos')}${kp(ts.length?(dn/ts.length*100).toFixed(0)+'%':'—','do edital cadastrado')}${kp(S.revs.filter(r=>r.done).length,'revisões realizadas')}${kp(S.revs.filter(r=>!r.done&&r.due<=d).length,'revisões pendentes')}${kp(pc(qacc(()=>1)),'média de acertos')}</div>
+${focus()}<div class=g2><div class=card><h3>Horas por dia (14 dias)</h3>${bars(l14,'h',Math.max(1,...l14.map(x=>x.v)))}</div><div class=card><h3>Acertos por dia (14 dias)</h3>${bars(a14,'%',100)}</div>
+<div class=card><h3>Melhor desempenho</h3>${li(rk)}</div><div class=card><h3>Pior desempenho</h3>${li([...rk].reverse())}</div>
+<div class=card><h3>Assuntos para reforço</h3>${w.length?w.slice(0,6).map(x=>`<div>${esc(x.t.n)} <b>${pc(x.r)}</b></div>`).join(''):'<span class=mu>Nenhum no momento</span>'}</div></div>`},
+plan(){const d=TD(),c=S.cfg;if(diff(d,c.exam)<0)return'<h1>Plano</h1><div class=card>A data da prova já passou. Atualize em Configurações.</div>';
+const x=ensure(d),b=budget(d),nm=a=>{const t=T(a.tid);return t?esc(SB(t.sid).n+' › '+t.n):'(assunto removido)'};
+const ti={r:a=>'Revisão '+lab((S.revs.find(r=>r.id==a.rid)||{}).c)+' — '+nm(a),n:a=>'Conteúdo novo — '+nm(a),q:()=>b.fin?'Simulado / questões':'Questões dos assuntos estudados',d:()=>'Diagnóstico: revisar erros e registrar desempenho',w:()=>'Redação completa — dissertativo-argumentativa (até 30 linhas)'};
+const ef=x.acts.reduce((n,a)=>n+a.sec,0),ns=x.acts.filter(a=>a.type=='n'&&a.done).map(nm),rd=x.acts.filter(a=>a.type=='r'&&a.done).length,qt=S.qs.filter(q=>q.d==d).reduce((n,q)=>n+q.t,0);
+return `<h1>Plano de hoje — ${fm(d)}</h1>${al()}${b.fin?'<div class=al>Reta final: sem assuntos novos. Revisões gerais, simulados e pontos fracos.</div>':''}
+<div class=card><div class=row><b>Previsto: ${b.tot} min</b><span class=mu>Revisões ${b.rv} · Novo ${b.nw} · Questões/diagnóstico ${b.q}${b.w?' · Redação '+b.w:''}</span></div><div class=pb><i style="width:${b.rv/b.tot*100}%;background:var(--rv)"></i><i style="width:${b.nw/b.tot*100}%"></i><i style="width:${b.q/b.tot*100}%;background:var(--wn)"></i></div><div class=row><button class=s onclick="regen()">Recalcular plano</button></div></div>
+${x.acts.map(a=>`<div class="act ${a.type} ${a.done?'ok':''}"><div class=row><b>${ti[a.type](a)}</b></div><div class=row><span class=mu>Planejado ${Math.round(a.plan)} min</span><b id="t_${a.id}">${mm(a.sec)}</b>
+${a.done?'<span class=tag>Concluída</span>':`<button onclick="st('${a.id}')">${a.run?'Pausar':'Iniciar'}</button><button class=s onclick="fin('${a.id}')">Concluir</button>${a.type=='r'?`<input id="p_${a.id}" type=number min=0 max=100 placeholder="% desempenho">`:''}${a.type=='q'||a.type=='d'?`<button class=s onclick="go('q')">Registrar questões</button>`:''}`}</div>
+<textarea style="width:100%" rows=1 placeholder="Observações" onchange="nt('${a.id}',this.value)">${esc(a.note)}</textarea></div>`).join('')}
+<div class=card><h3>Resumo do dia</h3><div>Tempo efetivo: <b>${mm(ef)}</b> (tempo parado não conta)</div><div>Assuntos estudados: ${ns.length?ns.join('; '):'—'}</div><div>Revisões concluídas: ${rd}</div><div>Questões: ${qt} · Aproveitamento: ${pc(qacc(q=>q.d==d))}</div><div>Pendências: ${x.acts.filter(a=>!a.done).length} atividade(s), levadas ao próximo dia</div><div class=row><button onclick="closeDay()">${x.closed?'Dia encerrado ✓':'Encerrar dia'}</button></div></div>`},
+mat(){return `<h1>Matérias e assuntos</h1>${al()}<div class=card><div class=row><input id=sn placeholder="Nome da matéria"><label class=mu>Importância <input id=sw type=number min=1 max=5 value=3></label><button onclick="addS()">Adicionar matéria</button></div></div>
+${S.subs.map(s=>{const dn=s.tops.filter(t=>t.st==2).length;return `<div class=card><div class=row><b>${esc(s.n)}</b><span class=mu>${dn}/${s.tops.length} (${s.tops.length?(dn/s.tops.length*100).toFixed(0):0}%) · ${s.n=='Redação'?'40 pts, mínimo 20 (fora das 60 questões)':(s.q!=null?s.q+' questões · ':'')+'peso '+pw(s)+'%'}</span><button class="d" onclick="del('s','${s.id}',this)">Excluir matéria</button></div><div class=pb><i style="width:${s.tops.length?dn/s.tops.length*100:0}%"></i></div>
+<div class=row><textarea id="b_${s.id}" rows=2 style="flex:1;min-width:220px" placeholder="Assuntos, um por linha. Comece a linha com - para subassunto"></textarea><button onclick="addT('${s.id}')">Adicionar</button></div>
+<table>${s.tops.map(t=>`<tr><td style="padding-left:${6+(t.lv||0)*18}px"><input value="${esc(t.n)}" style="width:100%" onchange="ed('${t.id}','n',this.value)">${t.g&&(s.tops[s.tops.indexOf(t)-1]||{}).g!=t.g?`<div class=tag>${esc(t.g)}</div>`:''}${t.sb&&t.sb.length?`<div class=mu style="font-size:11px">${esc(t.sb.join(' · '))}</div>`:''}${t.ref?`<div class=mu style="font-size:11px">${esc(t.ref)}</div>`:''}</td><td><select onchange="ed('${t.id}','pri',this.value)">${[1,2,3].map(p=>`<option value=${p} ${(t.pri||2)==p?'selected':''}>P${p}</option>`).join('')}</select><div class=mu style="font-size:11px">${PL[ep(t)]}</div></td><td><input type=number style="width:64px" title="Incidência histórica estimada (%) — preencher com dados de provas anteriores da VUNESP" placeholder="incid." value="${t.inc||''}" onchange="ed('${t.id}','inc',this.value)"></td><td><select onchange="ed('${t.id}','st',this.value)">${['Não estudado','Em andamento','Concluído'].map((l,i)=>`<option value=${i} ${t.st==i?'selected':''}>${l}</option>`).join('')}</select></td><td><input type=date value="${t.date||''}" onchange="ed('${t.id}','date',this.value)"></td><td class=mu>${Math.round(tsec(t.id)/60)} min</td><td><button class=d onclick="del('t','${t.id}',this)">✕</button></td></tr>`).join('')}</table></div>`}).join('')}`},
+rev(){const d=TD(),R=S.revs,row=r=>{const t=T(r.tid);if(!t)return'';const late=diff(r.due,d);return `<tr><td>${esc(SB(t.sid).n)} › ${esc(t.n)}</td><td><span class=tag>${lab(r.c)}</span></td><td>${fm(r.due)}${late>0&&!r.done?` <span style="color:var(--er)">(${late}d atrasada)</span>`:''}${(r.h||[]).length?` <span class=mu>reprog. ${r.h.length}x</span>`:''}</td><td>${r.done?`feito ${fm(r.on)} · ${pc(r.perf)}`:`<input id="rp_${r.id}" type=number placeholder="%" min=0 max=100><button onclick="doneRev('${r.id}',document.getElementById('rp_${r.id}').value);save();go('rev')">Concluir</button>${late>0?`<button class=s onclick="resc('${r.id}')">Reprogramar p/ hoje</button>`:''}`}</td></tr>`},sec=(t,a)=>`<div class=card><h3>${t} (${a.length})</h3><table>${a.map(row).join('')||'<tr><td class=mu>Nada aqui</td></tr>'}</table></div>`,p=R.filter(r=>!r.done).sort((a,b)=>a.due<b.due?-1:1);
+return `<h1>Revisões</h1>${sec('Vencidas',p.filter(r=>r.due<d))}${sec('Hoje',p.filter(r=>r.due==d))}${sec('Próximas',p.filter(r=>r.due>d).slice(0,40))}${sec('Realizadas',R.filter(r=>r.done).sort((a,b)=>a.on<b.on?1:-1).slice(0,40))}`},
+q(){const ss=qf.s||(S.subs[0]||{}).id,s=SB(ss);return `<h1>Questões e diagnóstico</h1><div class=card><div class=row><select onchange="qf.s=this.value;go('q')">${S.subs.map(x=>`<option value="${x.id}" ${x.id==ss?'selected':''}>${esc(x.n)}</option>`).join('')}</select><select id=qt>${s?s.tops.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join(''):''}</select><input id=qd type=date value="${TD()}"><input id=qn type=number min=1 placeholder="Questões"><input id=qr type=number min=0 placeholder="Acertos"><button onclick="addQ()">Registrar</button></div><div class=mu id=qm>Erros e % são calculados automaticamente.</div></div>
+<div class=card><h3>Diagnóstico por assunto</h3><table><tr><th>Assunto<th>Total<th>Últimas 3<th>Tendência<th>Domínio</tr>${tops().filter(t=>sess(t.id).length).map(t=>{const r=recent(t.id),tr=trend(t.id),ok=t.st==2&&r>=S.cfg.bands[1]&&S.revs.some(x=>x.tid==t.id&&x.done);return `<tr><td>${esc(t.n)}</td><td>${pc(qacc(q=>q.tid==t.id))}</td><td>${pc(r)} ${tag(r)}</td><td>${tr==null?'—':(tr>=0?'▲ +':'▼ ')+tr.toFixed(0)+' pts'}</td><td>${ok?'Confirmado':'Não confirmado'}</td></tr>`}).join('')}</table><div class=mu>Domínio confirmado exige: concluído, acertos recentes na faixa bom/ótimo e ao menos uma revisão feita.</div></div>
+<div class=card><h3>Sessões</h3><table>${[...S.qs].sort((a,b)=>a.d<b.d?1:-1).slice(0,60).map(q=>{const t=T(q.tid);return `<tr><td>${fm(q.d)}</td><td>${t?esc(t.n):'(removido)'}</td><td><input type=number value=${q.r} onchange="eq('${q.id}','r',this.value)"> / <input type=number value=${q.t} onchange="eq('${q.id}','t',this.value)"></td><td>${pc(q.r/q.t*100)} ${tag(q.r/q.t*100)}</td><td><button class=d onclick="del('q','${q.id}',this)">✕</button></td></tr>`}).join('')}</table></div>`},
+cal(){const[y,mo]=cm.split('-').map(Number),f=new Date(y,mo-1,1),n=new Date(y,mo,0).getDate(),d0=TD(),c=S.cfg,all=acts(),cells=[...Array(f.getDay())].map(()=>'<div></div>');
+for(let i=1;i<=n;i++){const k=cm+'-'+pad(i),rv=S.revs.filter(r=>r.due==k),late=k<d0&&S.revs.some(r=>!r.done&&r.due==k),x=S.days[k],st=all.filter(a=>a.d==k&&a.type=='n'&&a.done).length,qs=S.qs.filter(q=>q.d==k).reduce((s,q)=>s+q.t,0),pl=x?x.acts.reduce((s,a)=>s+a.plan,0):0;
+cells.push(`<div class="cd ${k==d0?'t':''} ${x&&x.closed?'ok':late?'late':k>d0&&k>add(c.exam,-10)&&k<=c.exam?'f':''}"><b>${i}</b>${k==c.exam?' 🏁':''}<div class=c1>${rv.map(r=>lab(r.c)).slice(0,4).join(' ')}</div>${st?`<div class=c3>${st} novo(s)</div>`:k>d0&&k<=add(c.exam,-10)?'<div class=mu>2 matérias</div>':''}${qs?`<div class=c2>${qs} questões</div>`:''}${pl?`<div class=mu>${Math.round(pl)} min</div>`:''}</div>`)}
+return `<h1>Calendário</h1><div class=row><button class=s onclick="cm=add(cm+'-01',-1).slice(0,7);go('cal')">◀</button><b>${pad(mo)}/${y}</b><button class=s onclick="cm=add(cm+'-28',5).slice(0,7);go('cal')">▶</button></div><div class=cal>${'DSTQQSS'.split('').map(x=>`<div class=mu>${x}</div>`).join('')}${cells.join('')}</div><p class=mu>Roxo: revisões · Azul: conteúdo novo · Amarelo: questões · Vermelho: atrasos · Verde: dia encerrado · Fundo azul: reta final. As matérias de dias futuros são definidas no próprio dia, conforme seu desempenho.</p>`},
+perf(){return `<h1>Desempenho</h1><div class=card><table><tr><th>Matéria<th>Conclusão<th>Acertos<th>Horas<th>Diagnóstico</tr>${S.subs.map(s=>{const a=qacc(q=>q.sid==s.id),h=s.tops.reduce((n,t)=>n+tsec(t.id),0)/3600,dn=s.tops.filter(t=>t.st==2).length;return `<tr><td>${esc(s.n)}</td><td>${s.tops.length?(dn/s.tops.length*100).toFixed(0):0}%</td><td>${pc(a)}</td><td>${h.toFixed(1)}</td><td>${tag(a)}</td></tr>`}).join('')}</table></div><div class=card><h3>Assuntos que precisam de reforço</h3>${weak().map(x=>`<div>${esc(x.t.n)}: ${pc(x.r)} ${tag(x.r)} · sugestão: +${x.r<S.cfg.bands[3]?40:25} min de estudo ${x.tr!=null?`· variação ${x.tr>=0?'+':''}${x.tr.toFixed(0)} pts`:''}</div>`).join('')||'<span class=mu>Nenhum</span>'}</div>`},
+cfg(){const c=S.cfg,i=(k,t='number')=>`<input type=${t} value="${c[k]}" onchange="cf('${k}',this.value,'${t}')">`;return `<h1>Configurações</h1>${conf()}<div class=card><div class=row>Data da prova ${i('exam','date')} Minutos líquidos/dia ${i('min')} Matérias novas/dia ${i('nsub')}</div><div class=row>% revisões ${i('pr')} % novo ${i('pn')} % questões ${i('pq')} <span class=mu>(soma ${c.pr+c.pn+c.pq}%)</span></div><div class=row>Min por revisão ${i('rmin')} Min por assunto novo ${i('tmin')}</div>
+<div class=row>Faixas (mínimo %): Ótimo ${bi(0)} Bom ${bi(1)} Atenção ${bi(2)} Reforço ${bi(3)}</div><div class=row><label><input type=checkbox ${c.val?'checked':''} onchange="cf('val',this.checked?1:0,'number')"> Validei que o edital cadastrado está completo</label></div></div>
+<div class=card><h3>Backup</h3><div class=row><button class=s onclick="exp()">Exportar dados</button><button class=s onclick="imp()">Importar</button></div><textarea id=bk rows=4 style="width:100%" placeholder="Cole aqui o backup para importar"></textarea></div>`}};
+const regenIf=()=>{const x=S.days[TD()];if(x&&x.acts.length)regen()};
+function cf(k,v,t){S.cfg[k]=t=='number'?+v:v;save();regenIf();go('cfg')}
+function st(id){const x=day(TD()),a=x.acts.find(a=>a.id==id);if(a.run){stop(a)}else{x.acts.forEach(stop);a.run=Date.now();if(a.type=='n'){const t=T(a.tid);if(t&&t.st==0)t.st=1}}save();go('plan')}
+function fin(id){const d=TD(),a=day(d).acts.find(a=>a.id==id);stop(a);a.done=1;if(a.type=='n'){const t=T(a.tid);if(t){t.st=2;t.date=d;addRevs(t,d)}}if(a.type=='r'){const e=document.getElementById('p_'+id);doneRev(a.rid,e?e.value:'')}if(a.type=='w'){(S.reds=S.reds||[]).push(d)}save();go('plan')}
+const nt=(id,v)=>{day(TD()).acts.find(a=>a.id==id).note=v;save()};
+function closeDay(){const x=day(TD());x.acts.forEach(stop);x.closed=1;save();go('plan')}
+function resc(id){const r=S.revs.find(x=>x.id==id);r.h.push({de:r.due,para:TD()});r.due=TD();save();go('rev')}
+function addS(){const n=sn.value.trim();if(!n)return;S.subs.push({id:uid(),n,w:Math.min(5,Math.max(1,+sw.value||3)),tops:[]});save();go('mat')}
+function addT(sid){const s=SB(sid);document.getElementById('b_'+sid).value.split('\n').map(l=>l.trim()).filter(Boolean).forEach(l=>{s.tops.push({id:uid(),n:l.replace(/^-+\s*/,''),st:0,date:'',lv:l.startsWith('-')?1:0})});save();go('mat')}
+function ed(id,k,v){const t=T(id);if(k=='st'){t.st=+v;if(t.st==2){if(!t.date)t.date=TD();addRevs(t,t.date)}}else if(k=='date'){t.date=v;if(v){S.revs.filter(r=>r.tid==id&&!r.done&&r.c!='R').forEach(r=>r.due=add(v,r.c));if(t.st==2)addRevs(t,v)}}else if(k=='pri')t.pri=+v;else if(k=='inc')t.inc=v;else t.n=v;save();go('mat')}
+function del(k,id,el){if(el.dataset.c!='1'){el.dataset.c=1;el.textContent='Confirmar?';setTimeout(()=>{el.dataset.c=0;el.textContent=k=='s'?'Excluir matéria':'✕'},3000);return}
+if(k=='s'){const ids=SB(id).tops.map(t=>t.id);S.revs=S.revs.filter(r=>!ids.includes(r.tid));S.subs=S.subs.filter(s=>s.id!=id)}else if(k=='t'){S.revs=S.revs.filter(r=>r.tid!=id);S.subs.forEach(s=>s.tops=s.tops.filter(t=>t.id!=id))}else S.qs=S.qs.filter(q=>q.id!=id);save();go(cur)}
+function addQ(){const t=+qn.value,r=+qr.value;if(!qt.value||!t||r<0||r>t){qm.textContent='Informe assunto, total e acertos válidos (acertos ≤ total).';return}
+S.qs.push({id:uid(),d:qd.value||TD(),tid:qt.value,sid:T(qt.value).sid,t,r});if(r/t*100<S.cfg.bands[2])reinforce(qt.value);save();go('q')}
+function eq(id,k,v){const q=S.qs.find(x=>x.id==id);q[k]=Math.max(0,+v);if(!q.t)q.t=1;if(q.r>q.t)q.r=q.t;save();go('q')}
+const exp=()=>{bk.value=JSON.stringify(S)};
+function imp(){try{const o=JSON.parse(bk.value);if(!o.cfg||!o.subs)throw 0;S={...def,...o};save();go('cfg')}catch(e){bk.placeholder='Backup inválido.'}}
+setInterval(()=>{const n=Date.now();let ch=0;Object.values(S.days).forEach(x=>x.acts.forEach(a=>{if(a.run){const g=n-a.run;if(g<12e4)a.sec+=g/1000;a.run=n;ch=1;const e=document.getElementById('t_'+a.id);if(e)e.textContent=mm(a.sec)}}));if(ch)save()},1000);
+go('dash');
+</script></body></html>
